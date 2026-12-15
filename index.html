@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GK चैलेंज</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;500;600&display=swap">
+<style>
+/* Layout: single centered column, phone-first; start -> quiz -> result screens swap in place. */
+:root {
+  --bg: #F2F4FA;
+  --surface: #FFFFFF;
+  --ink: #151A3D;
+  --muted: #5B6188;
+  --line: #D9DDEE;
+  --accent: #E56B0F;
+  --accent-ink: #FFFFFF;
+  --good: #14804A;
+  --good-bg: #DDF3E6;
+  --bad: #B3261E;
+  --bad-bg: #FBE3E1;
+  color-scheme: light;
+  --font-display: "Baloo 2", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "Hind", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1130; --surface: #181C44; --ink: #F1F2FB; --muted: #A4A9D2; --line: #2E3470;
+    --accent: #FF8A3D; --accent-ink: #1A1000;
+    --good: #5FD59A; --good-bg: #123B2A; --bad: #FF8F86; --bad-bg: #4A1B1B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1130; --surface: #181C44; --ink: #F1F2FB; --muted: #A4A9D2; --line: #2E3470;
+  --accent: #FF8A3D; --accent-ink: #1A1000;
+  --good: #5FD59A; --good-bg: #123B2A; --bad: #FF8F86; --bad-bg: #4A1B1B;
+  color-scheme: dark;
+}
+html, body { margin: 0; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100%;
+}
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1, h2 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.6rem; font-weight: 800; }
+h2 { font-size: 1.5rem; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px;
+  padding: 14px 22px; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem;
+  min-height: 52px;
+}
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.btn:active { transform: translateY(1px); }
+
+/* Start */
+.hero { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; }
+.kicker { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px; text-align: center; }
+.rule b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
+.rule span { font-size: .85rem; color: var(--muted); }
+.best { font-size: .95rem; color: var(--muted); }
+
+/* Quiz */
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; }
+.top .score { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.timer { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.timer > i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+.timer.low > i { background: var(--bad); }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 18px; }
+.q .cat { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.q .text { font-size: 1.3rem; font-weight: 600; line-height: 1.4; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; min-height: 56px; display: flex; gap: 12px; align-items: center; font-size: 1.1rem;
+}
+.opt .k { font-family: var(--font-display); font-weight: 800; color: var(--accent); min-width: 1.2em; }
+.opt:disabled { cursor: default; }
+.opt.good { border-color: var(--good); background: var(--good-bg); }
+.opt.bad { border-color: var(--bad); background: var(--bad-bg); }
+.opt.dim { opacity: .55; }
+.msg { min-height: 1.6em; font-weight: 600; }
+.msg.good { color: var(--good); } .msg.bad { color: var(--bad); }
+
+/* Result */
+.big { font-family: var(--font-display); font-size: 4.2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; text-align: center; }
+.stat b { display: block; font-family: var(--font-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .8rem; color: var(--muted); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row .btn { flex: 1 1 140px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+</head>
+<body>
+<main class="wrap">
+  <section id="start" class="hero">
+    <p class="kicker">सामान्य ज्ञान क्विज़</p>
+    <h1>GK चैलेंज</h1>
+    <p class="muted">भारत, विज्ञान, इतिहास, खेल और दुनिया से सवाल। जल्दी सही जवाब दोगे तो ज़्यादा अंक मिलेंगे।</p>
+    <div class="rules">
+      <div class="rule"><b>10</b><span>सवाल</span></div>
+      <div class="rule"><b>15</b><span>सेकंड हर सवाल</span></div>
+      <div class="rule"><b>10+</b><span>अंक + समय बोनस</span></div>
+    </div>
+    <button class="btn" id="go">खेल शुरू करें</button>
+    <p class="best" id="best"></p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="wrap">
+      <div class="top"><span id="count">सवाल 1/10</span><span class="score" id="score">0 अंक</span></div>
+      <div class="timer" id="timer"><i id="bar"></i></div>
+      <div class="q"><p class="cat" id="cat"></p><p class="text" id="qtext"></p></div>
+      <div class="opts" id="opts"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <button class="btn" id="next" hidden>अगला सवाल</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="wrap">
+      <p class="kicker">खेल ख़त्म</p>
+      <h2 id="rank"></h2>
+      <p class="big" id="final">0</p>
+      <div class="stats">
+        <div class="stat"><b id="rc">0</b><span>सही जवाब</span></div>
+        <div class="stat"><b id="rs">0</b><span>सबसे लंबी लकीर</span></div>
+        <div class="stat"><b id="rb">0</b><span>सबसे ज़्यादा अंक</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="again">फिर से खेलें</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var POOL = [
+    ["भारत", "भारत का राष्ट्रीय पशु कौन सा है?", ["बाघ", "शेर", "हाथी", "तेंदुआ"], 0],
+    ["भारत", "भारत का संविधान किस तारीख़ को लागू हुआ?", ["15 अगस्त 1947", "26 जनवरी 1950", "26 नवंबर 1949", "2 अक्टूबर 1950"], 1],
+    ["भारत", "ताजमहल किस नदी के किनारे बना है?", ["गंगा", "चंबल", "यमुना", "गोमती"], 2],
+    ["इतिहास", "स्वतंत्र भारत के पहले प्रधानमंत्री कौन थे?", ["सरदार पटेल", "जवाहरलाल नेहरू", "राजेंद्र प्रसाद", "लाल बहादुर शास्त्री"], 1],
+    ["भूगोल", "क्षेत्रफल के हिसाब से भारत का सबसे बड़ा राज्य कौन सा है?", ["मध्य प्रदेश", "महाराष्ट्र", "उत्तर प्रदेश", "राजस्थान"], 3],
+    ["खेल", "टोक्यो ओलंपिक में भाला फेंक में स्वर्ण पदक किसने जीता?", ["नीरज चोपड़ा", "अभिनव बिंद्रा", "मीराबाई चानू", "रवि दहिया"], 0],
+    ["विज्ञान", "चंद्रयान-3 चंद्रमा पर किस वर्ष उतरा?", ["2019", "2021", "2023", "2024"], 2],
+    ["विज्ञान", "सूर्य के सबसे नज़दीक का ग्रह कौन सा है?", ["शुक्र", "बुध", "मंगल", "पृथ्वी"], 1],
+    ["भूगोल", "भारत की सबसे लंबी नदी कौन सी है?", ["ब्रह्मपुत्र", "गोदावरी", "यमुना", "गंगा"], 3],
+    ["साहित्य", "'गीतांजलि' के रचयिता कौन हैं?", ["प्रेमचंद", "रवींद्रनाथ टैगोर", "हरिवंश राय बच्चन", "महादेवी वर्मा"], 1],
+    ["विज्ञान", "पानी का रासायनिक सूत्र क्या है?", ["CO₂", "H₂O₂", "H₂O", "NaCl"], 2],
+    ["भूगोल", "भारत की सबसे ऊँची पर्वत चोटी (भारत के भीतर) कौन सी है?", ["नंदा देवी", "कंचनजंघा", "के2", "माउंट एवरेस्ट"], 1],
+    ["विज्ञान", "एक वयस्क मनुष्य के शरीर में कुल कितनी हड्डियाँ होती हैं?", ["186", "206", "226", "256"], 1],
+    ["दुनिया", "संयुक्त राष्ट्र का मुख्यालय किस शहर में है?", ["जिनेवा", "पेरिस", "लंदन", "न्यूयॉर्क"], 3],
+    ["इतिहास", "भारत छोड़ो आंदोलन किस वर्ष शुरू हुआ?", ["1930", "1942", "1919", "1947"], 1],
+    ["भूगोल", "दुनिया का सबसे बड़ा महासागर कौन सा है?", ["हिंद महासागर", "अटलांटिक", "प्रशांत", "आर्कटिक"], 2],
+    ["भारत", "भारतीय रिज़र्व बैंक का मुख्यालय किस शहर में है?", ["नई दिल्ली", "मुंबई", "कोलकाता", "चेन्नई"], 1],
+    ["भारत", "कोणार्क का सूर्य मंदिर किस राज्य में है?", ["ओडिशा", "गुजरात", "तमिलनाडु", "कर्नाटक"], 0],
+    ["विज्ञान", "विटामिन C की कमी से कौन सा रोग होता है?", ["रतौंधी", "स्कर्वी", "रिकेट्स", "बेरी-बेरी"], 1],
+    ["इतिहास", "भारत की पहली महिला प्रधानमंत्री कौन थीं?", ["सरोजिनी नायडू", "सुचेता कृपलानी", "इंदिरा गांधी", "प्रतिभा पाटिल"], 2],
+    ["विज्ञान", "प्रकाश की गति लगभग कितनी होती है?", ["3 लाख किमी/सेकंड", "3 हज़ार किमी/सेकंड", "30 लाख किमी/सेकंड", "3 करोड़ किमी/सेकंड"], 0],
+    ["खेल", "1983 का क्रिकेट विश्व कप जीतने वाली भारतीय टीम के कप्तान कौन थे?", ["सुनील गावस्कर", "कपिल देव", "सौरव गांगुली", "महेंद्र सिंह धोनी"], 1],
+    ["भारत", "भारत का राष्ट्रीय फूल कौन सा है?", ["गुलाब", "गेंदा", "कमल", "चमेली"], 2],
+    ["भूगोल", "दुनिया का सबसे छोटा महाद्वीप कौन सा है?", ["यूरोप", "ऑस्ट्रेलिया", "अंटार्कटिका", "दक्षिण अमेरिका"], 1],
+    ["इतिहास", "'लौह पुरुष' किसे कहा जाता है?", ["सुभाष चंद्र बोस", "भगत सिंह", "सरदार वल्लभभाई पटेल", "बाल गंगाधर तिलक"], 2],
+    ["भारत", "भारत में कुल कितने केंद्र शासित प्रदेश हैं?", ["6", "8", "9", "10"], 1],
+    ["भारत", "भारत में कुल कितने राज्य हैं?", ["27", "28", "29", "30"], 1],
+    ["भारत", "'गुलाबी नगरी' के नाम से कौन सा शहर प्रसिद्ध है?", ["जोधपुर", "जयपुर", "उदयपुर", "जैसलमेर"], 1],
+    ["भारत", "गेटवे ऑफ़ इंडिया किस शहर में है?", ["मुंबई", "कोलकाता", "चेन्नई", "दिल्ली"], 0],
+    ["भारत", "भारत का राष्ट्रीय पक्षी कौन सा है?", ["तोता", "मोर", "कबूतर", "सारस"], 1],
+    ["भारत", "'वंदे मातरम्' गीत किसने लिखा?", ["बंकिमचंद्र चट्टोपाध्याय", "रवींद्रनाथ टैगोर", "मोहम्मद इक़बाल", "सुब्रमण्य भारती"], 0],
+    ["भारत", "लाल क़िला किस मुग़ल बादशाह ने बनवाया?", ["अकबर", "शाहजहाँ", "बाबर", "औरंगज़ेब"], 1],
+    ["भारत", "चारमीनार किस शहर में है?", ["लखनऊ", "भोपाल", "हैदराबाद", "बेंगलुरु"], 2],
+    ["भारत", "भारत का राष्ट्रीय जलीय जीव कौन सा है?", ["गंगा डॉल्फ़िन", "मगरमच्छ", "कछुआ", "ऊदबिलाव"], 0],
+    ["भूगोल", "चिल्का झील किस राज्य में है?", ["ओडिशा", "केरल", "असम", "गुजरात"], 0],
+    ["भूगोल", "जनसंख्या के हिसाब से भारत का सबसे बड़ा राज्य कौन सा है?", ["बिहार", "महाराष्ट्र", "उत्तर प्रदेश", "पश्चिम बंगाल"], 2],
+    ["भूगोल", "थार मरुस्थल मुख्य रूप से किस राज्य में फैला है?", ["गुजरात", "राजस्थान", "हरियाणा", "पंजाब"], 1],
+    ["भूगोल", "भारत और श्रीलंका को अलग करने वाली जलसंधि कौन सी है?", ["पाक जलसंधि", "मलक्का जलसंधि", "हॉर्मुज़ जलसंधि", "बाब-अल-मंदब"], 0],
+    ["भूगोल", "दुनिया का सबसे ऊँचा पर्वत शिखर कौन सा है?", ["के2", "कंचनजंघा", "माउंट एवरेस्ट", "अन्नपूर्णा"], 2],
+    ["भूगोल", "सहारा रेगिस्तान किस महाद्वीप में है?", ["एशिया", "अफ़्रीका", "ऑस्ट्रेलिया", "दक्षिण अमेरिका"], 1],
+    ["भूगोल", "जापान की राजधानी कौन सी है?", ["क्योटो", "ओसाका", "टोक्यो", "सोल"], 2],
+    ["भूगोल", "बर्फ़ से ढका सबसे ठंडा महाद्वीप कौन सा है?", ["यूरोप", "अंटार्कटिका", "एशिया", "अफ़्रीका"], 1],
+    ["भूगोल", "ऑस्ट्रेलिया की राजधानी कौन सी है?", ["सिडनी", "मेलबर्न", "कैनबरा", "पर्थ"], 2],
+    ["विज्ञान", "किस ग्रह को 'लाल ग्रह' कहा जाता है?", ["मंगल", "शुक्र", "बृहस्पति", "शनि"], 0],
+    ["विज्ञान", "हमारे सौरमंडल का सबसे बड़ा ग्रह कौन सा है?", ["शनि", "बृहस्पति", "नेपच्यून", "पृथ्वी"], 1],
+    ["विज्ञान", "प्रकाश संश्लेषण में पौधे कौन सी गैस ग्रहण करते हैं?", ["ऑक्सीजन", "नाइट्रोजन", "कार्बन डाइऑक्साइड", "हाइड्रोजन"], 2],
+    ["विज्ञान", "मानव शरीर का सबसे बड़ा अंग कौन सा है?", ["यकृत", "त्वचा", "फेफड़े", "मस्तिष्क"], 1],
+    ["विज्ञान", "रक्त का लाल रंग किसके कारण होता है?", ["हीमोग्लोबिन", "क्लोरोफ़िल", "इंसुलिन", "मेलानिन"], 0],
+    ["विज्ञान", "ध्वनि किस माध्यम में सबसे तेज़ चलती है?", ["हवा", "निर्वात", "पानी", "लोहा"], 3],
+    ["विज्ञान", "सोने का रासायनिक प्रतीक क्या है?", ["Ag", "Au", "Go", "Gd"], 1],
+    ["विज्ञान", "समुद्र तल पर पानी किस तापमान पर उबलता है?", ["90°C", "100°C", "110°C", "120°C"], 1],
+    ["विज्ञान", "गुरुत्वाकर्षण का नियम किस वैज्ञानिक ने दिया?", ["आइंस्टीन", "न्यूटन", "गैलीलियो", "डार्विन"], 1],
+    ["विज्ञान", "मनुष्य के हृदय में कितने कक्ष होते हैं?", ["2", "3", "4", "5"], 2],
+    ["विज्ञान", "विटामिन D का प्रमुख प्राकृतिक स्रोत क्या है?", ["धूप", "नमक", "चीनी", "पानी"], 0],
+    ["इतिहास", "1526 की पानीपत की पहली लड़ाई में बाबर ने किसे हराया?", ["हेमू", "इब्राहीम लोदी", "राणा सांगा", "शेरशाह सूरी"], 1],
+    ["इतिहास", "भारत को आज़ादी किस वर्ष मिली?", ["1942", "1945", "1947", "1950"], 2],
+    ["इतिहास", "जलियाँवाला बाग़ हत्याकांड किस शहर में हुआ था?", ["अमृतसर", "लाहौर", "दिल्ली", "पटियाला"], 0],
+    ["इतिहास", "'जय जवान, जय किसान' का नारा किसने दिया?", ["जवाहरलाल नेहरू", "लाल बहादुर शास्त्री", "इंदिरा गांधी", "सरदार पटेल"], 1],
+    ["इतिहास", "मौर्य वंश की स्थापना किसने की?", ["अशोक", "चंद्रगुप्त मौर्य", "बिंदुसार", "चाणक्य"], 1],
+    ["इतिहास", "कलिंग युद्ध के बाद किस सम्राट ने बौद्ध धर्म अपनाया?", ["अशोक", "अकबर", "हर्षवर्धन", "समुद्रगुप्त"], 0],
+    ["इतिहास", "'नेताजी' के नाम से कौन प्रसिद्ध हैं?", ["भगत सिंह", "चंद्रशेखर आज़ाद", "सुभाष चंद्र बोस", "गोपाल कृष्ण गोखले"], 2],
+    ["खेल", "ओलंपिक खेल कितने साल में एक बार होते हैं?", ["2", "3", "4", "5"], 2],
+    ["खेल", "क्रिकेट में मैदान पर एक टीम के कितने खिलाड़ी खेलते हैं?", ["9", "10", "11", "12"], 2],
+    ["खेल", "'मास्टर ब्लास्टर' के नाम से कौन जाने जाते हैं?", ["विराट कोहली", "सचिन तेंदुलकर", "राहुल द्रविड़", "रोहित शर्मा"], 1],
+    ["खेल", "भारत ने 2011 का क्रिकेट विश्व कप किसकी कप्तानी में जीता?", ["महेंद्र सिंह धोनी", "विराट कोहली", "सौरव गांगुली", "राहुल द्रविड़"], 0],
+    ["साहित्य", "'रामचरितमानस' के रचयिता कौन हैं?", ["वाल्मीकि", "तुलसीदास", "सूरदास", "कबीर"], 1],
+    ["साहित्य", "'गोदान' उपन्यास के लेखक कौन हैं?", ["प्रेमचंद", "जयशंकर प्रसाद", "निराला", "रामधारी सिंह दिनकर"], 0],
+    ["साहित्य", "'मधुशाला' किसकी रचना है?", ["हरिवंश राय बच्चन", "सुमित्रानंदन पंत", "मैथिलीशरण गुप्त", "महादेवी वर्मा"], 0],
+    ["दुनिया", "अमेरिका के पहले राष्ट्रपति कौन थे?", ["अब्राहम लिंकन", "जॉर्ज वॉशिंगटन", "थॉमस जेफ़रसन", "रूज़वेल्ट"], 1],
+    ["दुनिया", "एफ़िल टावर किस देश में है?", ["इटली", "फ़्रांस", "जर्मनी", "स्पेन"], 1],
+    ["दुनिया", "नोबेल पुरस्कार पाने वाले पहले भारतीय कौन थे?", ["रवींद्रनाथ टैगोर", "सी. वी. रमन", "अमर्त्य सेन", "मदर टेरेसा"], 0],
+    ["तकनीक", "इसरो (ISRO) का मुख्यालय किस शहर में है?", ["हैदराबाद", "बेंगलुरु", "चेन्नई", "तिरुवनंतपुरम"], 1],
+    ["तकनीक", "भारत की UPI भुगतान प्रणाली किस संस्था ने बनाई है?", ["NPCI", "SEBI", "ISRO", "DRDO"], 0],
+    ["तकनीक", "इंटरनेट पर 'WWW' का पूरा रूप क्या है?", ["World Wide Web", "World Web Window", "Wide World Web", "Web World Wide"], 0]
+  ];
+  var ROUNDS = 10, SECS = 15;
+  var $ = function (id) { return document.getElementById(id); };
+  var qs, i, score, correct, streak, bestStreak, locked, t0, raf, timeoutId;
+
+  function shuffle(a) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+  function load() { try { return parseInt(localStorage.getItem("gk-best") || "0", 10) || 0; } catch (e) { return 0; } }
+  function save(v) { try { localStorage.setItem("gk-best", String(v)); } catch (e) {} }
+  function show(id) { ["start", "quiz", "result"].forEach(function (s) { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  function showBest() { var b = load(); $("best").textContent = b ? "आपका सबसे ज़्यादा स्कोर: " + b + " अंक" : ""; }
+
+  function start() {
+    qs = shuffle(POOL).slice(0, ROUNDS).map(function (q) {
+      var order = shuffle([0, 1, 2, 3]);
+      return { cat: q[0], text: q[1], opts: order.map(function (n) { return q[2][n]; }), ans: order.indexOf(q[3]) };
+    });
+    i = 0; score = 0; correct = 0; streak = 0; bestStreak = 0;
+    show("quiz"); ask();
+  }
+
+  function ask() {
+    var q = qs[i]; locked = false;
+    $("count").textContent = "सवाल " + (i + 1) + "/" + ROUNDS;
+    $("score").textContent = score + " अंक";
+    $("cat").textContent = q.cat;
+    $("qtext").textContent = q.text;
+    $("msg").textContent = ""; $("msg").className = "msg";
+    $("next").hidden = true;
+    var box = $("opts"); box.innerHTML = "";
+    q.opts.forEach(function (o, n) {
+      var b = document.createElement("button");
+      b.className = "opt"; b.type = "button";
+      b.innerHTML = '<span class="k">' + "कखगघ"[n] + '</span><span></span>';
+      b.lastChild.textContent = o;
+      b.addEventListener("click", function () { answer(n); });
+      box.appendChild(b);
+    });
+    runTimer();
+  }
+
+  function runTimer() {
+    cancelAnimationFrame(raf);
+    t0 = performance.now();
+    var bar = $("bar"), wrap = $("timer");
+    wrap.classList.remove("low");
+    (function tick(now) {
+      var left = Math.max(0, SECS - (now - t0) / 1000);
+      bar.style.transform = "scaleX(" + (left / SECS) + ")";
+      wrap.classList.toggle("low", left <= 5);
+      if (left <= 0) { answer(-1); return; }
+      raf = requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function answer(n) {
+    if (locked) return; locked = true;
+    cancelAnimationFrame(raf);
+    var q = qs[i], left = Math.max(0, SECS - (performance.now() - t0) / 1000);
+    var btns = $("opts").children, msg = $("msg");
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].disabled = true;
+      if (k === q.ans) btns[k].classList.add("good");
+      else if (k === n) btns[k].classList.add("bad");
+      else btns[k].classList.add("dim");
+    }
+    if (n === q.ans) {
+      var gain = 10 + Math.round(left);
+      score += gain; correct++; streak++; bestStreak = Math.max(bestStreak, streak);
+      msg.textContent = "सही जवाब! +" + gain + " अंक"; msg.className = "msg good";
+    } else {
+      streak = 0;
+      msg.textContent = n === -1 ? "समय ख़त्म। सही जवाब: " + q.opts[q.ans] : "ग़लत। सही जवाब: " + q.opts[q.ans];
+      msg.className = "msg bad";
+    }
+    $("score").textContent = score + " अंक";
+    $("next").textContent = i === ROUNDS - 1 ? "नतीजा देखें" : "अगला सवाल";
+    $("next").hidden = false;
+    $("next").focus({ preventScroll: true });
+  }
+
+  function finish() {
+    var prev = load(); if (score > prev) save(score);
+    var rank = correct >= 9 ? "कमाल, आप GK के उस्ताद हैं" : correct >= 7 ? "बहुत बढ़िया खेले" : correct >= 5 ? "अच्छा प्रयास, थोड़ा और अभ्यास" : "फिर कोशिश करें, अगली बार बेहतर होगा";
+    $("rank").textContent = rank;
+    $("final").textContent = score + " अंक";
+    $("rc").textContent = correct + "/" + ROUNDS;
+    $("rs").textContent = bestStreak;
+    $("rb").textContent = Math.max(prev, score);
+    show("result");
+  }
+
+  $("go").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+  $("next").addEventListener("click", function () { i++; if (i >= ROUNDS) finish(); else ask(); });
+  showBest();
+})();
+</script>
+</body>
+</html>
